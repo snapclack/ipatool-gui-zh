@@ -2,12 +2,20 @@
 
 在 Windows 上搜索 App Store、查看可用历史版本，把自己已获授权的 iPhone 和 iPad 应用保存成 IPA。也能离线浏览电脑里的 IPA 文件，按应用名、版本、文件名或 Bundle ID 筛选。
 
-[下载源码 ZIP](https://github.com/snapclack/ipatool-gui-zh/archive/refs/heads/main.zip) · [上游 ipatool](https://github.com/majd/ipatool) · [MIT 许可证](LICENSE)
+[下载 Windows x64 独立版 / Download EXE](https://github.com/snapclack/ipatool-gui-zh/releases/download/v1.1/IPAHelper-1.1-Windows-x64.exe) · [v1.1 发布说明与校验值](https://github.com/snapclack/ipatool-gui-zh/releases/tag/v1.1) · [上游 ipatool](https://github.com/majd/ipatool) · [MIT 许可证](LICENSE)
 
 ## 快速开始
 
+**单文件版**　双击 `IPAHelper-1.1-Windows-x64.exe` 即可使用，内含 Python 运行环境和 ipatool 2.8.3，不需要安装 Python 或 iTunes。首次启动时可能需要几秒钟。请只运行可信来源的文件。
+
+默认跟随 Windows 显示语言。中文系统显示简体中文，其他语言显示英文。左上角可切换「跟随系统」「简体中文」「English」，设置保存在 `%LOCALAPPDATA%\IPAHelper\language.txt`。登录指南和登录窗口说明会一起切换，ipatool 自身的英文输入提示保留原文，方便对照。
+
+**English**　Run the standalone Windows x64 EXE. Choose System, 简体中文 or English in the top left. Open **Sign-in guide** before signing in. Create a separate local passphrase at the first `enter passphrase` prompt, then use it to unlock IPA Helper. After a download, use the green confirmation bar to locate the saved file.
+
+## 从源码运行
+
 1. 准备 Windows 10/11 x64 和 [Python 3.10 或更高版本](https://www.python.org/downloads/windows/)。推荐使用标准 64 位安装包，保留 Tcl/Tk 和 Python 启动器，或把 Python 加入 PATH。
-2. 下载上面的 ZIP，**先全部解压**到可写目录，双击 `start.cmd`。无需管理员权限、iTunes 或额外的 pip 包。
+2. 将源码 ZIP **全部解压**到可写目录，双击 `start.cmd`。无需管理员权限、iTunes 或额外的 pip 包。
 3. 首次启动会从 [ipatool v2.8.3 官方发行页](https://github.com/majd/ipatool/releases/tag/v2.8.3) 下载 Windows x64 压缩包，并分别核对压缩包和程序的 SHA-256。之后使用本地副本。
 4. 只想查找本地文件时，打开「本机 IPA」即可，无需登录。默认检查用户下载目录、下载目录下的 IPA 文件夹、iTunes 旧版应用目录以及本次选择的保存目录。
 
@@ -22,6 +30,13 @@
 - 在商店页输入应用名或 App Store 数字 ID，选对 iPhone 或 iPad。双击应用查看历史版本。版本 ID 是商店内部编号，双击一行可以查看对应的版本号和日期。「查询更多版本号」会逐批读取，避免并发访问同一个凭据库。
 - 选中目标版本并确认下载。默认保存在用户的 `Downloads\IPA` 文件夹。已有同名文件会保留。下载完成后会核对包内应用信息，不会自动购买或安装。
 - 提示缺少授权时，请先在自己的设备上通过 App Store 正常获取应用。Apple 可能因地区、账户、设备兼容性或下架策略限制可下载的版本。能下载 IPA 不代表可以在任意设备上直接安装或降级。
+- 下载并保存后，窗口下方的绿色提示会显示文件名和实际大小。点击「定位文件」可在资源管理器中选中文件。提示可手动关闭。
+
+## 文件信息查询
+
+打开「文件信息查询」，可查看 App Weight Watch 的包体积记录、七麦数据的版本对比、Apple App Store 的官方说明、iPa4Fun 的英文更新历史、DumpIPA 的版本 ID 和部分包大小。先在商店页选择应用，再切换查询地区，Apple 和七麦的链接会带上应用 ID。其余网站可按应用名搜索。
+
+这些入口会在默认浏览器打开网页，收录范围和访问条件由各网站决定。部分七麦数据可能需要登录。请勿在第三方查询网站输入 Apple 密码、验证码或本地口令。网页显示的大小与下载的 IPA 可能不同，以实际文件为准。
 
 ## 安全与隐私
 
@@ -42,6 +57,21 @@
 | `assistant.pyw` | Tkinter 界面、版本查询、下载与本地检索 |
 | `login.py` | 打开 ipatool 自带的交互式登录 |
 | `session.py` | 为单次命令提供独立的 Windows 口令输入通道 |
+| `guide.py` | Windows 语言识别、语言偏好和中英文登录步骤 |
+| `console_entry.py`、`IPAHelper.spec` | 独立版控制台入口与打包配置 |
+
+### 生成单文件 EXE
+
+在 Windows x64 上使用带 Tk 的 Python 3.11。在源码目录执行以下 PowerShell 命令。构建会下载并校验上游程序，已有通过校验的副本时会直接使用。
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install pyinstaller==6.22.3
+.\.venv\Scripts\python.exe -I -B -c "import runpy,pathlib;runpy.run_path('launch.py')['install'](pathlib.Path.cwd())"
+.\.venv\Scripts\python.exe -m PyInstaller --noconfirm IPAHelper.spec
+```
+
+构建产物为 `dist\IPAHelper.exe`。仅分享单文件 EXE 或经过检查的源码包，不要打包整个运行目录、个人配置或测试目录。
 
 ## 许可
 
